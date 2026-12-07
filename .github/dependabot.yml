@@ -24,6 +24,15 @@ updates:
         patterns:
           - typescript
           - '@types/*'
+      # Всё остальное — одним PR: патч и минор не меняют контракт, а отдельный прогон CI и
+      # отдельное уведомление на каждую патч-версию — чистый шум. Группа последняя: Dependabot
+      # относит зависимость к первой подходящей группе, иначе он проглотил бы `typescript`.
+      minor-patch:
+        patterns:
+          - '*'
+        update-types:
+          - patch
+          - minor
 
   # Actions в workflows: обновление тега меняет код, который выполняется с доступом к секретам.
   - package-ecosystem: github-actions
@@ -37,3 +46,10 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    groups:
+      # Все actions закреплены по мажорной ветке (`actions/checkout@v7`), поэтому любой апдейт
+      # для Dependabot — «major», и `update-types` его не поймает. Один PR на все actions:
+      # ломается не версия сама по себе, а совместимость — её и показывает прогон CI.
+      actions:
+        patterns:
+          - '*'
